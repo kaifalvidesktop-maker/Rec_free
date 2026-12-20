@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
+    <application
+        android:name=".RecFreeApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="RecFree"
+        android:theme="@style/Theme.RecFree"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.RecFree">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Transparent trampoline activity: the ONLY way to legally request
+             MediaProjection consent. Android requires a visible system dialog
+             here; this cannot be skipped, hidden, or auto-confirmed. -->
+        <activity
+            android:name=".ConsentTrampolineActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            android:excludeFromRecents="true" />
+
+        <service
+            android:name=".RecordingService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <!-- Quick Settings tile: single tap = record/stop, double tap = radial menu.
+             Android does not allow custom views inside the QS panel itself —
+             this is the one supported integration point (icon + label + click). -->
+        <service
+            android:name=".RecordingTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_recfree_tile"
+            android:label="RecFree"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Overlay window service for the radial quick-action menu.
+             Requires the user to grant "Draw over other apps" once. -->
+        <service
+            android:name=".RadialMenuOverlayService"
+            android:exported="false" />
+
+    </application>
+</manifest>
